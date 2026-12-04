@@ -84,7 +84,7 @@ $("f").onsubmit=function(ev){ev.preventDefault();
   if(a.length<5){say("اكتب العنوان بالتفصيل");return}
   data={full_name:n,age:g,address:a}}
  $("go").disabled=true;
- if(mode=="up"){GA.signUp(e,p,data).then(function(r){if(r.pending){$("pw").value="";say("تمام! حسابك اتسجّل وبيستنى موافقة الأدمن.",1);setMode("in")}else{GA.rpc("ping_login").catch(function(){}).then(function(){return GA.logout()}).then(function(){$("pw").value="";say("تمام! حسابك اتسجّل وبيستنى موافقة الأدمن. هتقدر تدخل أول ما يوافق عليه.",1);setMode("in")})}}).catch(function(x){say(x.message||"حصل خطأ")}).then(function(){$("go").disabled=false});return}
+ if(mode=="up"){GA.signUp(e,p,data).then(function(r){if(r.pending){$("pw").value="";setMode("in");say("تمام! حسابك اتسجّل وبيستنى موافقة الأدمن.",1)}else{GA.rpc("ping_login").catch(function(){}).then(function(){return GA.logout()}).then(function(){$("pw").value="";setMode("in");say("تمام! حسابك اتسجّل وبيستنى موافقة الأدمن. هتقدر تدخل أول ما يوافق عليه.",1)})}}).catch(function(x){say(x.message||"حصل خطأ")}).then(function(){$("go").disabled=false});return}
  GA.signIn(e,p).then(function(){return GA.rpc("ping_login").catch(function(){})}).then(launch).catch(function(x){say(x.message||"حصل خطأ")}).then(function(){$("go").disabled=false})};
 $("f2").onsubmit=function(ev){ev.preventDefault();var p=$("np").value;if(p.length<8){$("msg2").textContent="الباسورد لازم 8 حروف على الأقل";return}
  $("go2").disabled=true;GA.setPassword(p,rec.access_token).then(function(){GA.put(rec);launch()}).catch(function(x){$("msg2").textContent=x.message}).then(function(){$("go2").disabled=false})};
