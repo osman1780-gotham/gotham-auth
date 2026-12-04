@@ -58,7 +58,7 @@ button{font-family:inherit;font-size:17px;font-weight:700;color:#fff;border:1px 
 <div class="v">GOTHAM CALC 2.7</div>
 <script>
 window.AndroidApp={versionCode:function(){return 9},version:function(){return "2.6"},getCalc:function(){return ""},setCalc:function(){},installUpdate:function(u){window.__inst=u}};
-window.GA={get:function(){return {uid:"test"}},fetchFile:function(){return new Promise(function(r){setTimeout(function(){r("<!doctype html><html><head><meta name=viewport content=\"width=device-width\"></head><body style=\"background:#04060a;color:#fff;font-family:Tahoma\"><div id=k><button data-n=\"7\" style=\"width:80px;height:60px\">7</button><button data-a=\"eq\" style=\"width:80px;height:60px\">=</button></div><div id=r>0</div><div id=e></div><div id=st></div></body></html>")},1200)})},select:function(){return Promise.resolve([])},rpc:function(){return Promise.resolve({})}};
+window.GA={get:function(){return {uid:"test"}},logout:function(){window.__logout=true},rpc:function(n){if(n==="my_status")return Promise.resolve("approved");return Promise.resolve({})},fetchFile:function(){return new Promise(function(r){setTimeout(function(){r("<!doctype html><html><head><meta name=viewport content=\"width=device-width\"></head><body style=\"background:#04060a;color:#fff;font-family:Tahoma\"><div id=k><button data-n=\"7\" style=\"width:80px;height:60px\">7</button></div><div id=r>0</div><div id=e></div><div id=st></div></body></html>")},1500)})},select:function(){return Promise.resolve([])}};
 </script>
 <script>
 var mode="in",$=function(i){return document.getElementById(i)};
