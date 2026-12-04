@@ -90,9 +90,11 @@ function showMsg(){
   while(w.firstChild)document.body.appendChild(w.firstChild);
   var b=document.getElementById("um"),o=document.getElementById("upd");
   if(b&&o)b.style.bottom="118px";
+  if(!o&&!document.getElementById("umpad")){var st=document.createElement("style");st.id="umpad";st.textContent="body{padding-bottom:124px!important}";document.head.appendChild(st)}
   var ok=document.getElementById("umok");
   if(ok)ok.addEventListener("click",function(){
    try{if(b&&b.parentNode)b.parentNode.removeChild(b)}catch(e){}
+   try{var sp=document.getElementById("umpad");if(sp&&!document.getElementById("upd")&&sp.parentNode)sp.parentNode.removeChild(sp)}catch(e){}
    MSGQ.shift();
    try{GA.rpc("msg_seen",{p_id:m.id}).catch(function(){})}catch(e){}
    if(MSGQ.length)setTimeout(showMsg,300);
