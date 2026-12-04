@@ -31,16 +31,33 @@ button{font-family:inherit;font-size:15px;font-weight:700;color:#fff;border:1px 
 #hb{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
 .hi{max-width:700px;margin:0 auto 8px;background:#090c13;border:1px solid #1d222f;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;font-size:14px;direction:ltr}
 .hi b{color:#facc15}.hi .t{color:#8892a6;font-size:11px;white-space:nowrap}
+
+#mp,#cp{position:fixed;inset:0;background:#04060a;z-index:60;overflow:auto;padding:16px;display:none}
+#mp.on,#cp.on{display:block}
+#mp h2,#cp h2{color:#facc15;font-size:16px;margin:0 0 10px;text-align:center}
+#mb{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+#ml{max-width:700px;margin:0 auto}
+.mi{background:#090c13;border:1px solid #1d222f;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.mi .h{display:flex;justify-content:space-between;gap:8px;color:#8892a6;font-size:11px;margin-bottom:6px;direction:ltr}
+.mi .b{color:#e8ecf4;line-height:1.5;white-space:pre-wrap}
+.mi .s{margin-top:6px;font-size:12px}
+#cb{width:100%;max-width:700px;display:block;margin:0 auto 10px;min-height:120px;padding:10px 12px;font-size:16px;font-family:inherit;color:#fff;background:#010203;border:1px solid #232938;border-radius:12px;resize:vertical}
+#crows{max-width:700px;margin:0 auto;display:flex;gap:8px}
+#crows button{flex:1;height:46px}
+#cs{background:#d9ad12;color:#0a0a0a;border-color:#d9ad12}
+#cerr{max-width:700px;margin:0 auto 8px;color:#ff6b6b;font-size:13px;min-height:18px;text-align:center}
 </style>
 </head>
 <body>
 <div id="app" style="display:none"><div id="lg" style="display:none"><form id="f"><input id="em" type="email" autocomplete="off"><input id="pw" type="password" autocomplete="off"><button id="go" type="submit"></button></form></div>
 <h1>لوحة التحكم</h1>
 <div id="dash" style="display:none">
- <div class="top"><button id="rf" type="button">تحديث</button><button id="lo" type="button">خروج</button><button id="bk" type="button">الحاسبة</button></div>
+ <div class="top"><button id="rf" type="button">تحديث</button><button id="lo" type="button">خروج</button><button id="mg" type="button">الرسائل</button><button id="bk" type="button">الحاسبة</button></div>
  <div class="cards"><div class="c"><b id="n0" style="color:#ff9f43">0</b><span>مستنيين موافقة</span></div><div class="c"><b id="n1">0</b><span>كل المستخدمين</span></div><div class="c"><b id="n2">0</b><span>نشطين النهارده</span></div><div class="c"><b id="n3">0</b><span>إجمالي العمليات</span></div></div>
  <div class="wrap"><table><thead><tr><th>الاسم</th><th>الإيميل</th><th>السن</th><th>العنوان</th><th>الحالة</th><th>سجّل في</th><th>آخر دخول</th><th>آخر نشاط</th><th>عمليات</th><th>إجراءات</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
+<div id="mp"><h2>الرسائل المرسلة</h2><div id="mb"><button id="mr" type="button">تحديث</button><button id="mx" type="button">إغلاق</button></div><div id="ml"></div></div>
+<div id="cp"><h2 id="ct2">رسالة</h2><textarea id="cb" maxlength="1000"></textarea><div id="cerr"></div><div id="crows"><button id="cs" type="button">إرسال</button><button id="cc" type="button">إلغاء</button></div></div>
 <div id="hp"><h2 id="ht2">السجل</h2><div id="hb"><button id="hx" type="button">إغلاق</button></div><div id="hl"></div></div>
 <div id="msg"></div>
 </div>
@@ -61,7 +78,7 @@ function show(){
     h+="<tr><td>"+esc(r.full_name||"-")+"</td><td>"+esc(r.email)+"</td><td>"+(r.age==null?"-":r.age)+"</td><td style='white-space:normal;min-width:160px'>"+esc(r.address||"-")+"</td><td>"+st+"</td><td>"+fd(r.created_at)+"</td><td>"+fd(r.last_login)+"</td><td>"+fd(r.last_active)+"</td><td>"+(r.calc_count||0)+"</td><td>"
      +(r.approved?'':'<button data-a="approve" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'" style="background:#d9ad12;color:#0a0a0a">موافقة</button><button data-a="reject" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">رفض</button>')+'<button data-a="hist" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">السجل</button>'+'<button data-a="'+(r.banned?"unban":"ban")+'" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">'+(r.banned?"فك الإيقاف":"إيقاف")+'</button>'
      +''
-     +'<button data-a="del" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">حذف</button></td></tr>'});
+     +'<button data-a="msg" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">رسالة</button>'+'<button data-a="del" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">حذف</button></td></tr>'});
    $("tb").innerHTML=h;$("n0").textContent=pn;$("n1").textContent=rows.length;$("n2").textContent=a;$("n3").textContent=t})
  }).catch(function(){bail()})}
 $("f").onsubmit=function(ev){ev.preventDefault();$("go").disabled=true;
@@ -74,7 +91,44 @@ $("tb").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;var 
  else if(a=="reject")p=confirm("رفض وحذف "+e+"؟")&&GA.rpc("admin_delete_user",{uid:id});
  else if(a=="reset")p=confirm("إرسال لينك تغيير الباسورد لـ "+e+"؟")&&GA.recover(e).then(function(){$("msg").textContent="اتبعت لـ "+e;$("msg").style.color="#6ee7a0"});
  if(a=="hist"){hopen(id,e);return}
+ if(a=="msg"){copen(id,e);return}
  if(p)p.then(function(){if(a!="reset")show()}).catch(function(x){$("msg").style.color="#ff6b6b";$("msg").textContent=x.message||"حصل خطأ"})};
+
+var CTARGET=null;
+function copen(id,em){CTARGET=id;$("ct2").textContent="رسالة لـ "+em;$("cb").value="";$("cerr").textContent="";$("cp").classList.add("on");setTimeout(function(){try{$("cb").focus()}catch(e){}},50)}
+function cclose(){$("cp").classList.remove("on")}
+function esc2(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+$("cc").onclick=cclose;
+$("cs").onclick=function(){
+ var t=$("cb").value.trim();
+ if(!t){$("cerr").textContent="اكتب الرسالة الأول";return}
+ if(!CTARGET){$("cerr").textContent="اختار مستخدم";return}
+ $("cs").disabled=true;$("cerr").textContent="";
+ GA.rpc("admin_send_msg",{p_uid:CTARGET,p_body:t}).then(function(){
+  cclose();$("msg").style.color="#6ee7a0";$("msg").textContent="اتبعت الرسالة";mlist();
+ }).catch(function(x){
+  var m=(x&&x.message)||"";
+  $("cerr").textContent=/404|not find|does not exist|schema cache/i.test(m)?"خدمة الرسائل لسه مش متفعلة في قاعدة البيانات":"مقدرتش أبعت: "+m;
+ }).then(function(){$("cs").disabled=false});
+};
+function mlist(){
+ $("ml").innerHTML="<div class='mi'><b>...</b></div>";
+ GA.rpc("admin_msgs",{}).then(function(rows){
+  if(!rows||!rows.length){$("ml").innerHTML="<div class='mi'><b>مفيش رسائل لسه</b></div>";return}
+  var h="";
+  rows.forEach(function(r){
+   var seen=r.seen_at?"<span class='good'>اتشافت "+fd(r.seen_at)+"</span>":"<span style='color:#ff9f43'>لسه متشافتش</span>";
+   h+="<div class='mi'><div class='h'><span>"+esc2(r.email||"-")+"</span><span>"+fd(r.created_at)+"</span></div><div class='b'>"+esc2(r.body)+"</div><div class='s'>"+seen+"</div></div>";
+  });
+  $("ml").innerHTML=h;
+ }).catch(function(x){
+  var m=(x&&x.message)||"";
+  $("ml").innerHTML="<div class='mi'><b>"+(/404|not find|does not exist|schema cache/i.test(m)?"خدمة الرسائل لسه مش متفعلة في قاعدة البيانات":"مقدرتش أجيب الرسائل")+"</b></div>";
+ });
+}
+$("mg").onclick=function(){$("mp").classList.add("on");mlist()};
+$("mr").onclick=mlist;
+$("mx").onclick=function(){$("mp").classList.remove("on")};
 function hopen(id,em){$("ht2").textContent="سجل "+em;$("hl").innerHTML="<div class='hi'><b>...</b></div>";$("hp").classList.add("on");
  GA.select("hist?select=e,r,created_at&user_id=eq."+encodeURIComponent(id)+"&order=created_at.desc&limit=300").then(function(rows){
   if(!rows||!rows.length){$("hl").innerHTML="<div class='hi'><b>مفيش عمليات</b></div>";return}
