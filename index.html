@@ -72,9 +72,46 @@ var RS_CSS="html,body{height:100%} body{display:flex;flex-direction:column;min-h
 var HAPTIC='<scr'+'ipt>(function(){try{var k=document.getElementById("k");if(!k)return;var f=function(e){var t=e.target;while(t&&t!==k){if(t.tagName==="BUTTON"){try{if(navigator.vibrate)navigator.vibrate(12)}catch(x){}return}t=t.parentNode}};k.addEventListener("touchstart",f,{passive:true});k.addEventListener("mousedown",f)}catch(e){}})();</scr'+'ipt>';
 var SPJ='(function(){try{ if(typeof P==="undefined"||!P.b)return; function ipGroups(ip){var g=[],e=ip.length;while(e>0){var s=Math.max(0,e-3);g.unshift(ip.slice(s,e));e=s}return g} function segFor(gi,total,str){var n=+str;if(!n)return null;var idx=total-1-gi;if(idx===0)return sub1000(n);if(idx===1)return thousandsPart(n);var w=(n===1)?[]:sub1000(n);var r=[],i;if(idx%2===0){for(i=0;i<idx/2;i++)r.push("m");return w.concat(r)}r=["1000"];for(i=0;i<(idx-1)/2;i++)r.push("m");return w.concat(r)} window.numWords=function(s){s=String(s);var neg=s.charAt(0)==="-";if(neg)s=s.slice(1);var parts=s.split("."),ip=parts[0],fp=parts[1];var out=neg?["-"]:[];if(PK!=="b"||!/^[0-9]+$/.test(ip)){for(var i=0;i<s.length;i++)out.push(s.charAt(i));return out}ip=ip.replace(/^0+/,"");if(!ip)ip="0";var gs=ipGroups(ip),segs=[],gi;for(gi=0;gi<gs.length;gi++){var sg=segFor(gi,gs.length,gs[gi]);if(sg)segs.push(sg)}if(!segs.length)segs.push(["0"]);for(gi=0;gi<segs.length;gi++){if(gi)out.push("and");out=out.concat(segs[gi])}if(fp!==undefined){out.push(".");for(var j=0;j<fp.length;j++)out.push(fp.charAt(j))}return out}; var KB=document.getElementById("k"); if(KB)KB.addEventListener("click",function(ev){var t=ev.target&&ev.target.closest?ev.target.closest("button"):null;if(!t)return;if(t.getAttribute("data-a")!=="eq")return;var R=document.getElementById("r"),v=R?String(R.textContent||""):"";var v2=v.charAt(0)==="-" ? v.slice(1):v;if(v.length>12&&v2.length>0&&/^[0-9.]+$/.test(v2)){try{speak(v)}catch(e){}}}); }catch(e){}})();';
 var SPEECH='<scr'+'ipt>'+SPJ+'</scr'+'ipt>';
+
+var MSGQ=[];
+function mesc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function msgBar(m){
+ return '<div id="um" style="position:fixed;left:8px;right:8px;bottom:10px;z-index:99998;background:#11151f;border:1px solid #d9ad12;border-radius:14px;padding:10px 12px;font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:right;box-shadow:0 6px 24px rgba(0,0,0,.65)">'
+ +'<div style="color:#facc15;font-weight:700;font-size:14px;margin-bottom:6px">\u0631\u0633\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0625\u062f\u0627\u0631\u0629</div>'
+ +'<div style="color:#e8ecf4;font-size:14px;line-height:1.5;white-space:pre-wrap;margin-bottom:10px">'+mesc(m.body)+'</div>'
+ +'<button type="button" id="umok" style="width:100%;height:40px;border:0;border-radius:10px;background:#d9ad12;color:#0a0a0a;font-weight:700;font-size:15px;font-family:inherit">\u062a\u0645</button>'
+ +'</div>';
+}
+function showMsg(){
+ try{
+  if(!MSGQ.length||!document.body||document.getElementById("um"))return;
+  var m=MSGQ[0],w=document.createElement("div");
+  w.innerHTML=msgBar(m);
+  while(w.firstChild)document.body.appendChild(w.firstChild);
+  var b=document.getElementById("um"),o=document.getElementById("upd");
+  if(b&&o)b.style.bottom="118px";
+  var ok=document.getElementById("umok");
+  if(ok)ok.addEventListener("click",function(){
+   try{if(b&&b.parentNode)b.parentNode.removeChild(b)}catch(e){}
+   MSGQ.shift();
+   try{GA.rpc("msg_seen",{p_id:m.id}).catch(function(){})}catch(e){}
+   if(MSGQ.length)setTimeout(showMsg,300);
+  });
+ }catch(e){}
+}
+function checkMsgs(){
+ try{
+  if(typeof GA==="undefined"||!GA||!GA.rpc)return;
+  GA.rpc("my_msgs").then(function(rows){
+   if(!Array.isArray(rows)||!rows.length)return;
+   MSGQ=rows;showMsg();
+  }).catch(function(){});
+ }catch(e){}
+}
+
 function launch(){
  $("bx").style.display="none";$("rs").style.display="none";$("ld").style.display="block";$("ld").textContent="جاري التحميل...";
- GA.rpc("my_status").then(function(st){if(st!=="approved"){throw new Error("pending")}}).then(function(){return GA.fetchFile("1-calc.html",false)}).then(function(h){h=h.replace('</body>',HAPTIC+SPEECH+'</body>');document.open();h=h.replace('fetchFile("joker.mp4"','fetchFile("2-joker.mp4"').replace('</head>','<style id="rsx">'+RS_CSS+'</style></head>');document.write(h);document.close()}).catch(function(e){
+ GA.rpc("my_status").then(function(st){if(st!=="approved"){throw new Error("pending")}}).then(function(){return GA.fetchFile("1-calc.html",false)}).then(function(h){h=h.replace('</body>',HAPTIC+SPEECH+'</body>');document.open();h=h.replace('fetchFile("joker.mp4"','fetchFile("2-joker.mp4"').replace('</head>','<style id="rsx">'+RS_CSS+'</style></head>');document.write(h);document.close();setTimeout(checkMsgs,200)}).catch(function(e){
   $("ld").style.display="none";$("bx").style.display="block";
   say((e.message=="pending")?"حسابك قيد المراجعة.":(e.message=="noauth")?"سجّل دخول الأول":(/file(400|403|404)/.test(e.message)?"الحساب ده مش مفعّل أو موقوف":"مقدرتش أحمّل الحاسبة، جرّب تاني"));if(e.message=="noauth"||e.message=="pending"||/file(400|403|404)/.test(e.message))GA.logout()})}
 $("f").onsubmit=function(ev){ev.preventDefault();
@@ -98,6 +135,7 @@ if(h&&h.error){say(h.error=="otp_expired"?"اللينك خلص أو اتستخد
 else if(h&&h.type=="recovery"){rec=h.session;$("bx").style.display="none";$("rs").style.display="block"}
 else if(h&&h.session){GA.put(h.session);GA.rpc("ping_login").catch(function(){});launch()}
 else if(GA.get()){$("bx").style.display="none";$("ld").style.display="block";GA.token().then(function(t){if(t){GA.rpc("ping_login").catch(function(){});launch()}else{$("ld").style.display="none";$("bx").style.display="block"}})}
+try{document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")checkMsgs()})}catch(e){}
 </script>
 </body>
 </html>
