@@ -1,7 +1,7 @@
 {
- "versionCode": 12,
- "versionName": "2.9",
+ "versionCode": 13,
+ "versionName": "2.10",
  "apkUrl": "https://batcalc.kozow.com/gotham-calc.apk",
- "notes": "operator voice matched to the rest",
- "publishedAt": "2026-12-04T21:00:00+02:00"
+ "notes": "operators not spoken",
+ "publishedAt": "2026-12-04T21:07:00+02:00"
 }
