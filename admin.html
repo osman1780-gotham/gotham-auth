@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#04060a">
+<title>لوحة التحكم</title>
+<style>*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:Tahoma,Arial,sans-serif;color:#fff;background:#04060a;-webkit-text-size-adjust:100%}
+h1{color:#facc15;font-size:22px;margin:4px 0 14px;text-align:center}
+.cards{display:flex;gap:10px;max-width:700px;margin:0 auto 14px}
+.c{flex:1;background:#090c13;border:1px solid #1d222f;border-radius:14px;padding:12px;text-align:center}
+.c b{display:block;font-size:28px;color:#facc15}.c span{font-size:12px;color:#8892a6}
+.wrap{max-width:700px;margin:0 auto;overflow:auto;background:#090c13;border:1px solid #1d222f;border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;direction:ltr;min-width:560px}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid #1d222f;white-space:nowrap}
+th{color:#facc15;font-size:12px}
+tr:last-child td{border-bottom:none}
+input{width:100%;height:44px;margin:6px 0;padding:0 12px;font-size:16px;font-family:inherit;color:#fff;background:#010203;border:1px solid #232938;border-radius:12px;direction:ltr}
+button{font-family:inherit;font-size:15px;font-weight:700;color:#fff;border:1px solid #232938;border-radius:12px;background:#10141e;cursor:pointer;height:40px;padding:0 14px}
+#go{width:100%;background:#d9ad12;color:#0a0a0a;border-color:#d9ad12;height:46px}
+#lg{max-width:340px;margin:30px auto;background:#090c13;border:1px solid #1d222f;border-radius:16px;padding:16px;text-align:center}
+#msg{color:#ff6b6b;min-height:20px;margin-top:8px;font-size:14px;text-align:center}
+.top{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+</style>
+</head>
+<body>
+<h1>لوحة التحكم</h1>
+<div id="lg" style="display:none"><form id="f"><input id="em" type="email" placeholder="إيميل الأدمن" autocomplete="username"><input id="pw" type="password" placeholder="الباسورد" autocomplete="current-password"><button id="go" type="submit">دخول</button></form></div>
+<div id="dash" style="display:none">
+ <div class="top"><button id="rf" type="button">تحديث</button><button id="lo" type="button">خروج</button><button id="bk" type="button">الحاسبة</button></div>
+ <div class="cards"><div class="c"><b id="n1">0</b><span>كل المستخدمين</span></div><div class="c"><b id="n2">0</b><span>نشطين النهارده</span></div><div class="c"><b id="n3">0</b><span>إجمالي العمليات</span></div></div>
+ <div class="wrap"><table><thead><tr><th>الإيميل</th><th>سجّل في</th><th>آخر دخول</th><th>آخر نشاط</th><th>عمليات</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+<div id="msg"></div>
+<script src="auth.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+function fd(s){if(!s)return"-";var d=new Date(s);return d.toLocaleDateString("en-GB")+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function show(){
+ $("msg").textContent="";
+ GA.rpc("is_admin").then(function(ok){
+  if(ok!==true){$("lg").style.display="none";$("dash").style.display="none";$("msg").textContent="الحساب ده مش أدمن";return}
+  return GA.select("profiles?select=email,created_at,last_login,last_active,calc_count&order=created_at.desc").then(function(rows){
+   $("lg").style.display="none";$("dash").style.display="block";
+   var today=new Date().toDateString(),a=0,t=0,h="";
+   rows.forEach(function(r){if(r.last_active&&new Date(r.last_active).toDateString()===today)a++;t+=r.calc_count||0;
+    h+="<tr><td>"+esc(r.email)+"</td><td>"+fd(r.created_at)+"</td><td>"+fd(r.last_login)+"</td><td>"+fd(r.last_active)+"</td><td>"+(r.calc_count||0)+"</td></tr>"});
+   $("tb").innerHTML=h;$("n1").textContent=rows.length;$("n2").textContent=a;$("n3").textContent=t})
+ }).catch(function(){$("dash").style.display="none";$("lg").style.display="block"})}
+$("f").onsubmit=function(ev){ev.preventDefault();$("go").disabled=true;
+ GA.signIn($("em").value.trim(),$("pw").value).then(show).catch(function(e){$("msg").textContent=e.message}).then(function(){$("go").disabled=false})};
+$("rf").onclick=show;$("lo").onclick=function(){GA.logout().then(function(){location.reload()})};$("bk").onclick=function(){location.href="./"};
+if(GA.get())show();else $("lg").style.display="block";
+</script>
+</body>
+</html>
