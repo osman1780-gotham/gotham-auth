@@ -108,7 +108,7 @@ $("cs").onclick=function(){
   cclose();$("msg").style.color="#6ee7a0";$("msg").textContent="اتبعت الرسالة";mlist();
  }).catch(function(x){
   var m=(x&&x.message)||"";
-  $("cerr").textContent=/404|not find|does not exist|schema cache/i.test(m)?"خدمة الرسائل لسه مش متفعلة في قاعدة البيانات":"مقدرتش أبعت: "+m;
+  $("cerr").textContent=(m==="rpc"||/404|not find|does not exist|schema cache/i.test(m))?"خدمة الرسائل لسه مش متفعلة في قاعدة البيانات":"مقدرتش أبعت: "+m;
  }).then(function(){$("cs").disabled=false});
 };
 function mlist(){
@@ -123,7 +123,7 @@ function mlist(){
   $("ml").innerHTML=h;
  }).catch(function(x){
   var m=(x&&x.message)||"";
-  $("ml").innerHTML="<div class='mi'><b>"+(/404|not find|does not exist|schema cache/i.test(m)?"خدمة الرسائل لسه مش متفعلة في قاعدة البيانات":"مقدرتش أجيب الرسائل")+"</b></div>";
+  $("ml").innerHTML="<div class='mi'><b>"+((m==="rpc"||/404|not find|does not exist|schema cache/i.test(m))?"خدمة الرسائل لسه مش متفعلة في قاعدة البيانات":"مقدرتش أجيب الرسائل")+"</b></div>";
  });
 }
 $("mg").onclick=function(){$("mp").classList.add("on");mlist()};
