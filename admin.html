@@ -32,7 +32,7 @@ button{font-family:inherit;font-size:15px;font-weight:700;color:#fff;border:1px 
 <div id="lg" style="display:none"><form id="f"><input id="em" type="email" placeholder="إيميل الأدمن" autocomplete="username"><input id="pw" type="password" placeholder="الباسورد" autocomplete="current-password"><button id="go" type="submit">دخول</button></form></div>
 <div id="dash" style="display:none">
  <div class="top"><button id="rf" type="button">تحديث</button><button id="lo" type="button">خروج</button><button id="bk" type="button">الحاسبة</button></div>
- <div class="cards"><div class="c"><b id="n1">0</b><span>كل المستخدمين</span></div><div class="c"><b id="n2">0</b><span>نشطين النهارده</span></div><div class="c"><b id="n3">0</b><span>إجمالي العمليات</span></div></div>
+ <div class="cards"><div class="c"><b id="n0" style="color:#ff9f43">0</b><span>مستنيين موافقة</span></div><div class="c"><b id="n1">0</b><span>كل المستخدمين</span></div><div class="c"><b id="n2">0</b><span>نشطين النهارده</span></div><div class="c"><b id="n3">0</b><span>إجمالي العمليات</span></div></div>
  <div class="wrap"><table><thead><tr><th>الاسم</th><th>الإيميل</th><th>السن</th><th>العنوان</th><th>الحالة</th><th>سجّل في</th><th>آخر دخول</th><th>آخر نشاط</th><th>عمليات</th><th>إجراءات</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <div id="msg"></div>
@@ -47,14 +47,14 @@ function show(){
   if(ok!==true){$("lg").style.display="none";$("dash").style.display="none";$("msg").textContent="الحساب ده مش أدمن";return}
   return GA.rpc("admin_users").then(function(rows){
    $("lg").style.display="none";$("dash").style.display="block";
-   var today=new Date().toDateString(),a=0,t=0,h="";
+   var today=new Date().toDateString(),a=0,t=0,h="",pn=0;
    rows.forEach(function(r){if(r.last_active&&new Date(r.last_active).toDateString()===today)a++;t+=r.calc_count||0;
-    var st=r.banned?'<span class="bad">موقوف</span>':(r.confirmed?'<span class="good">مفعّل</span>':'<span>مش مأكّد</span>');
+    var st=r.banned?'<span class="bad">موقوف</span>':(r.approved?'<span class="good">موافَق عليه</span>':'<span style="color:#ff9f43">مستني موافقة</span>');if(!r.approved)pn++;
     h+="<tr><td>"+esc(r.full_name||"-")+"</td><td>"+esc(r.email)+"</td><td>"+(r.age==null?"-":r.age)+"</td><td style='white-space:normal;min-width:160px'>"+esc(r.address||"-")+"</td><td>"+st+"</td><td>"+fd(r.created_at)+"</td><td>"+fd(r.last_login)+"</td><td>"+fd(r.last_active)+"</td><td>"+(r.calc_count||0)+"</td><td>"
-     +'<button data-a="'+(r.banned?"unban":"ban")+'" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">'+(r.banned?"فك الإيقاف":"إيقاف")+'</button>'
-     +'<button data-a="reset" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">إرسال إعادة باسورد</button>'
+     +(r.approved?'':'<button data-a="approve" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'" style="background:#d9ad12;color:#0a0a0a">موافقة</button><button data-a="reject" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">رفض</button>')+'<button data-a="'+(r.banned?"unban":"ban")+'" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">'+(r.banned?"فك الإيقاف":"إيقاف")+'</button>'
+     +''
      +'<button data-a="del" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">حذف</button></td></tr>'});
-   $("tb").innerHTML=h;$("n1").textContent=rows.length;$("n2").textContent=a;$("n3").textContent=t})
+   $("tb").innerHTML=h;$("n0").textContent=pn;$("n1").textContent=rows.length;$("n2").textContent=a;$("n3").textContent=t})
  }).catch(function(){$("dash").style.display="none";$("lg").style.display="block"})}
 $("f").onsubmit=function(ev){ev.preventDefault();$("go").disabled=true;
  GA.signIn($("em").value.trim(),$("pw").value).then(show).catch(function(e){$("msg").textContent=e.message}).then(function(){$("go").disabled=false})};
@@ -62,6 +62,8 @@ $("tb").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;var 
  if(a=="ban")p=confirm("إيقاف "+e+"؟")&&GA.rpc("admin_set_ban",{uid:id,ban:true});
  else if(a=="unban")p=GA.rpc("admin_set_ban",{uid:id,ban:false});
  else if(a=="del")p=confirm("حذف "+e+" نهائي؟")&&GA.rpc("admin_delete_user",{uid:id});
+ else if(a=="approve")p=GA.rpc("admin_set_approval",{uid:id,ok:true});
+ else if(a=="reject")p=confirm("رفض وحذف "+e+"؟")&&GA.rpc("admin_delete_user",{uid:id});
  else if(a=="reset")p=confirm("إرسال لينك تغيير الباسورد لـ "+e+"؟")&&GA.recover(e).then(function(){$("msg").textContent="اتبعت لـ "+e;$("msg").style.color="#6ee7a0"});
  if(p)p.then(function(){if(a!="reset")show()}).catch(function(x){$("msg").style.color="#ff6b6b";$("msg").textContent=x.message||"حصل خطأ"})};
 $("rf").onclick=show;$("lo").onclick=function(){GA.logout().then(function(){location.reload()})};$("bk").onclick=function(){location.href="./"};
