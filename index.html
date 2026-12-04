@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gotham Calc">
+<meta name="theme-color" content="#04060a">
+<title>حاسبة جوثام</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#04060a}
+body{margin:0;padding:24px 16px;font-family:Tahoma,Arial,sans-serif;color:#fff;background:#04060a;text-align:center;-webkit-text-size-adjust:100%;min-height:100vh}
+svg{width:64px;height:34px;fill:#facc15;display:block;margin:12px auto 6px}
+h1{margin:0;font-size:24px;color:#facc15}
+small.s{display:block;font-size:10px;letter-spacing:3px;color:#8892a6;margin:6px 0 18px;direction:ltr}
+.box{max-width:360px;margin:0 auto;background:#090c13;border:1px solid #1d222f;border-radius:20px;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;height:40px;font-size:15px}
+.tabs button.on{background:#d9ad12;color:#0a0a0a;border-color:#d9ad12}
+input{width:100%;height:46px;margin:6px 0;padding:0 12px;font-size:16px;font-family:inherit;color:#fff;background:#010203;border:1px solid #232938;border-radius:12px;direction:ltr;text-align:left}
+input:focus{outline:none;border-color:#d9ad12}
+button{font-family:inherit;font-size:17px;font-weight:700;color:#fff;border:1px solid #232938;border-radius:12px;background:#10141e;cursor:pointer;touch-action:manipulation}
+#go{width:100%;height:48px;margin-top:8px;background:#d9ad12;color:#0a0a0a;border-color:#d9ad12}
+#go:disabled{opacity:.6}
+#msg{min-height:22px;margin-top:10px;font-size:14px;color:#ff6b6b}
+.note{display:none!important;margin-top:12px;font-size:12px;line-height:1.6;color:#6b7488;text-align:center}
+.lk{display:block;margin-top:12px;font-size:13px;color:#facc15;background:none;border:none;height:auto;font-weight:400;width:100%}
+.ok{color:#6ee7a0!important}
+#ld{color:#8892a6;font-size:15px;margin-top:40px}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 100 50"><path d="M50 4 42 14 30 8C22 14 12 14 0 12c10 8 14 18 22 24 6-3 10-2 14 4l6-8 4 18 4-18 6 8c4-6 8-7 14-4 8-6 12-16 22-24-12 2-22 2-30-4l-12 6z"/></svg>
+<h1>حاسبة جوثام</h1>
+<small class="s">GOTHAM CALC</small>
+<div id="ld" style="display:none">جاري التحميل...</div>
+<div class="box" id="bx">
+ <div class="tabs"><button id="t1" class="on" type="button">دخول</button><button id="t2" type="button">حساب جديد</button></div>
+ <form id="f" autocomplete="on">
+  <div id="xf" style="display:none">
+   <input id="fn" type="text" name="name" placeholder="الاسم بالكامل" autocomplete="name" style="direction:rtl;text-align:right">
+   <input id="ag" type="number" name="age" placeholder="السن" inputmode="numeric" min="5" max="120">
+   <input id="ad" type="text" name="address" placeholder="العنوان" autocomplete="street-address" style="direction:rtl;text-align:right">
+  </div>
+  <input id="em" type="email" name="email" placeholder="الإيميل" autocomplete="username" inputmode="email" required>
+  <input id="pw" type="password" name="password" placeholder="الباسورد (8 حروف على الأقل)" autocomplete="current-password" required>
+  <button id="go" type="submit">دخول</button>
+ </form>
+ <button class="lk" id="fg" type="button" style="display:none!important">نسيت الباسورد؟</button>
+ <div id="msg"></div>
+ <div class="note" id="nt" style="display:none"></div>
+</div>
+<div class="box" id="rs" style="display:none">
+ <form id="f2"><div style="margin-bottom:6px;font-size:15px">اكتب الباسورد الجديد</div>
+  <input id="np" type="password" placeholder="باسورد جديد (8 حروف على الأقل)" autocomplete="new-password" required>
+  <button id="go2" type="submit" style="width:100%;height:48px;margin-top:8px;background:#d9ad12;color:#0a0a0a;border-color:#d9ad12">حفظ</button></form>
+ <div id="msg2" style="min-height:22px;margin-top:10px;font-size:14px;color:#ff6b6b"></div>
+</div>
+<script src="auth.js"></script>
+<script>
+var mode="in",rec=null,$=function(i){return document.getElementById(i)};
+function say(t,ok){$("msg").textContent=t;$("msg").className=ok?"ok":""}
+function setMode(m){mode=m;$("t1").className=m=="in"?"on":"";$("t2").className=m=="up"?"on":"";$("go").textContent=m=="in"?"دخول":"إنشاء الحساب";$("nt").style.display=m=="up"?"block":"none";$("xf").style.display=m=="up"?"block":"none";$("pw").autocomplete=m=="in"?"current-password":"new-password";say("")}
+$("t1").onclick=function(){setMode("in")};$("t2").onclick=function(){setMode("up")};
+$("fg").onclick=function(){var e=$("em").value.trim();if(!e){say("اكتب الإيميل فوق الأول وبعدين دوس نسيت الباسورد");return}
+ $("fg").disabled=true;GA.recover(e).then(function(){say("لو الإيميل متسجل عندنا هتوصلك رسالة فيها لينك لتغيير الباسورد (شوف السبام كمان)",1)}).catch(function(x){say(x.message)}).then(function(){$("fg").disabled=false})};
+var RS_CSS="html,body{height:100%} body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding:6px 12px 10px} .head{flex:0 0 auto;margin:2px 0 8px} .head svg{width:50px;height:27px;margin:0 auto 3px} .head h1{font-size:20px} .head small{font-size:8px;letter-spacing:2px;margin-top:3px} .calc{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;max-height:760px;max-width:430px;padding:9px} .disp{flex:0 0 auto;height:clamp(76px,10.5vh,92px);margin-bottom:9px} .expr{font-size:14px;height:20px} .res{font-size:clamp(34px,5vh,44px)} .keys{flex:1 1 auto;min-height:0;grid-auto-rows:1fr;gap:8px} .keys button{height:auto;min-height:44px;font-size:19px}";
+function launch(){
+ $("bx").style.display="none";$("rs").style.display="none";$("ld").style.display="block";$("ld").textContent="جاري التحميل...";
+ GA.rpc("my_status").then(function(st){if(st!=="approved"){throw new Error("pending")}}).then(function(){return GA.fetchFile("1-calc.html",false)}).then(function(h){document.open();h=h.replace('fetchFile("joker.mp4"','fetchFile("2-joker.mp4"').replace('</head>','<style id="rsx">'+RS_CSS+'</style></head>');document.write(h);document.close()}).catch(function(e){
+  $("ld").style.display="none";$("bx").style.display="block";
+  say((e.message=="pending")?"حسابك قيد المراجعة.":(e.message=="noauth")?"سجّل دخول الأول":(/file(400|403|404)/.test(e.message)?"الحساب ده مش مفعّل أو موقوف":"مقدرتش أحمّل الحاسبة، جرّب تاني"));if(e.message=="noauth"||e.message=="pending"||/file(400|403|404)/.test(e.message))GA.logout()})}
+$("f").onsubmit=function(ev){ev.preventDefault();
+ var e=$("em").value.trim(),p=$("pw").value;say("");
+ if(!e||p.length<8){say(!e?"اكتب الإيميل":"الباسورد لازم 8 حروف على الأقل");return}
+ var data=null;
+ if(mode=="up"){var okd=["gmail.com","googlemail.com","outlook.com","hotmail.com","live.com","msn.com","yahoo.com","ymail.com","icloud.com","me.com","proton.me","protonmail.com"];if(okd.indexOf(e.toLowerCase().split("@")[1])<0){say("اكتب إيميل حقيقي من مزوّد معروف (Gmail أو Outlook أو Hotmail أو Yahoo أو iCloud أو Proton)");return}
+ var n=$("fn").value.trim().replace(/\s+/g," "),g=parseInt($("ag").value,10),a=$("ad").value.trim();
+  if(n.length<3){say("اكتب الاسم بالكامل");return}
+  if(!(g>=5&&g<=120)){say("السن لازم يكون رقم من 5 لـ 120");return}
+  if(a.length<5){say("اكتب العنوان بالتفصيل");return}
+  data={full_name:n,age:g,address:a}}
+ $("go").disabled=true;
+ if(mode=="up"){GA.signUp(e,p,data).then(function(r){if(r.pending){$("pw").value="";setMode("in");say("تم التسجيل. حسابك قيد المراجعة.",1)}else{GA.rpc("ping_login").catch(function(){}).then(function(){return GA.logout()}).then(function(){$("pw").value="";setMode("in");say("تم التسجيل. حسابك قيد المراجعة.",1)})}}).catch(function(x){say(x.message||"حصل خطأ")}).then(function(){$("go").disabled=false});return}
+ GA.signIn(e,p).then(function(){return GA.rpc("ping_login").catch(function(){})}).then(launch).catch(function(x){say(x.message||"حصل خطأ")}).then(function(){$("go").disabled=false})};
+$("f2").onsubmit=function(ev){ev.preventDefault();var p=$("np").value;if(p.length<8){$("msg2").textContent="الباسورد لازم 8 حروف على الأقل";return}
+ $("go2").disabled=true;GA.setPassword(p,rec.access_token).then(function(){GA.put(rec);launch()}).catch(function(x){$("msg2").textContent=x.message}).then(function(){$("go2").disabled=false})};
+setMode("in");
+var h=GA.fromHash();
+if(h&&h.error){say(h.error=="otp_expired"?"اللينك خلص أو اتستخدم قبل كده، اطلب واحد جديد":"اللينك مش شغال، اطلب واحد جديد")}
+else if(h&&h.type=="recovery"){rec=h.session;$("bx").style.display="none";$("rs").style.display="block"}
+else if(h&&h.session){GA.put(h.session);GA.rpc("ping_login").catch(function(){});launch()}
+else if(GA.get()){$("bx").style.display="none";$("ld").style.display="block";GA.token().then(function(t){if(t){GA.rpc("ping_login").catch(function(){});launch()}else{$("ld").style.display="none";$("bx").style.display="block"}})}
+</script>
+</body>
+</html>
