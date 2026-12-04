@@ -25,6 +25,12 @@ button{font-family:inherit;font-size:15px;font-weight:700;color:#fff;border:1px 
 #lg{max-width:340px;margin:30px auto;background:#090c13;border:1px solid #1d222f;border-radius:16px;padding:16px;text-align:center}
 #msg{color:#ff6b6b;min-height:20px;margin-top:8px;font-size:14px;text-align:center}
 .top{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+#hp{position:fixed;inset:0;background:#04060a;z-index:50;overflow:auto;padding:16px;display:none}
+#hp.on{display:block}
+#hp h2{color:#facc15;font-size:16px;margin:0 0 10px;text-align:center}
+#hb{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.hi{max-width:700px;margin:0 auto 8px;background:#090c13;border:1px solid #1d222f;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;font-size:14px;direction:ltr}
+.hi b{color:#facc15}.hi .t{color:#8892a6;font-size:11px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -35,6 +41,7 @@ button{font-family:inherit;font-size:15px;font-weight:700;color:#fff;border:1px 
  <div class="cards"><div class="c"><b id="n0" style="color:#ff9f43">0</b><span>مستنيين موافقة</span></div><div class="c"><b id="n1">0</b><span>كل المستخدمين</span></div><div class="c"><b id="n2">0</b><span>نشطين النهارده</span></div><div class="c"><b id="n3">0</b><span>إجمالي العمليات</span></div></div>
  <div class="wrap"><table><thead><tr><th>الاسم</th><th>الإيميل</th><th>السن</th><th>العنوان</th><th>الحالة</th><th>سجّل في</th><th>آخر دخول</th><th>آخر نشاط</th><th>عمليات</th><th>إجراءات</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
+<div id="hp"><h2 id="ht2">السجل</h2><div id="hb"><button id="hx" type="button">إغلاق</button></div><div id="hl"></div></div>
 <div id="msg"></div>
 <script src="auth.js"></script>
 <script>
@@ -51,7 +58,7 @@ function show(){
    rows.forEach(function(r){if(r.last_active&&new Date(r.last_active).toDateString()===today)a++;t+=r.calc_count||0;
     var st=r.banned?'<span class="bad">موقوف</span>':(r.approved?'<span class="good">موافَق عليه</span>':'<span style="color:#ff9f43">مستني موافقة</span>');if(!r.approved)pn++;
     h+="<tr><td>"+esc(r.full_name||"-")+"</td><td>"+esc(r.email)+"</td><td>"+(r.age==null?"-":r.age)+"</td><td style='white-space:normal;min-width:160px'>"+esc(r.address||"-")+"</td><td>"+st+"</td><td>"+fd(r.created_at)+"</td><td>"+fd(r.last_login)+"</td><td>"+fd(r.last_active)+"</td><td>"+(r.calc_count||0)+"</td><td>"
-     +(r.approved?'':'<button data-a="approve" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'" style="background:#d9ad12;color:#0a0a0a">موافقة</button><button data-a="reject" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">رفض</button>')+'<button data-a="'+(r.banned?"unban":"ban")+'" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">'+(r.banned?"فك الإيقاف":"إيقاف")+'</button>'
+     +(r.approved?'':'<button data-a="approve" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'" style="background:#d9ad12;color:#0a0a0a">موافقة</button><button data-a="reject" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">رفض</button>')+'<button data-a="hist" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">السجل</button>'+'<button data-a="'+(r.banned?"unban":"ban")+'" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">'+(r.banned?"فك الإيقاف":"إيقاف")+'</button>'
      +''
      +'<button data-a="del" data-id="'+esc(r.id)+'" data-e="'+esc(r.email)+'">حذف</button></td></tr>'});
    $("tb").innerHTML=h;$("n0").textContent=pn;$("n1").textContent=rows.length;$("n2").textContent=a;$("n3").textContent=t})
@@ -65,7 +72,15 @@ $("tb").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;var 
  else if(a=="approve")p=GA.rpc("admin_set_approval",{uid:id,ok:true});
  else if(a=="reject")p=confirm("رفض وحذف "+e+"؟")&&GA.rpc("admin_delete_user",{uid:id});
  else if(a=="reset")p=confirm("إرسال لينك تغيير الباسورد لـ "+e+"؟")&&GA.recover(e).then(function(){$("msg").textContent="اتبعت لـ "+e;$("msg").style.color="#6ee7a0"});
+ if(a=="hist"){hopen(id,e);return}
  if(p)p.then(function(){if(a!="reset")show()}).catch(function(x){$("msg").style.color="#ff6b6b";$("msg").textContent=x.message||"حصل خطأ"})};
+function hopen(id,em){$("ht2").textContent="سجل "+em;$("hl").innerHTML="<div class='hi'><b>...</b></div>";$("hp").classList.add("on");
+ GA.select("hist?select=e,r,created_at&user_id=eq."+encodeURIComponent(id)+"&order=created_at.desc&limit=300").then(function(rows){
+  if(!rows||!rows.length){$("hl").innerHTML="<div class='hi'><b>مفيش عمليات</b></div>";return}
+  var h="";rows.forEach(function(x){h+="<div class='hi'><span>"+esc(x.e)+" = <b>"+esc(x.r)+"</b></span><span class='t'>"+fd(x.created_at)+"</span></div>"});
+  $("hl").innerHTML=h;
+ }).catch(function(){$("hl").innerHTML="<div class='hi'><b>مقدرتش أجيب السجل</b></div>"})}
+$("hx").onclick=function(){$("hp").classList.remove("on")};
 $("rf").onclick=show;$("lo").onclick=function(){GA.logout().then(function(){location.reload()})};$("bk").onclick=function(){location.href="./"};
 if(GA.get())show();else $("lg").style.display="block";
 </script>
